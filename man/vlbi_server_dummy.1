@@ -39,8 +39,7 @@ Use at most this number of threads.
 Read the commands from
 .I obs_file
 instead of the standard input.
-The file has to be writable, see
-.BR BUGS .
+The file must be readable and writable.
 .TP
 .BI \-o " out_file"
 Append the exported models to
@@ -48,14 +47,14 @@ Append the exported models to
 instead of writing them to the standard output.
 .TP
 .B \-v
-Print more messages to the standard error.
+Increase verbosity.
 This option can be repeated.
 .TP
 .B \-h
 Exit with status 1.
-The usage is only printed if
-.B \-v
-is given before this option.
+Use
+.B \-v \-h
+on a terminal to display usage information.
 .SH COMMANDS
 .SS Contexts
 .TP
@@ -167,28 +166,30 @@ The directory for temporary files.
 The first one that is set is used, the default is
 .IR /tmp .
 .SH EXAMPLES
-Add a picture as a model, and save its Fourier transform:
+Save the magnitude of the Fourier transform of a PNG image as a JPEG file.
 .PP
 .nf
 .RS
-printf '%s\en\e0' 'add context test' 'set context test' \e
+: > mag.b64
+printf \(aq%s\en\e0\(aq \(aqadd context test\(aq \(aqset context test\(aq \e
     "add model pic,png,$(base64 \-w0 picture.png)" \e
-    'add dft pic,mag,phase' 'get model mag,png' quit |
+    \(aqadd dft pic,mag,phase\(aq \(aqget model mag,jpeg\(aq quit |
     vlbi_server_dummy \-o mag.b64
-base64 \-d mag.b64 > mag.png
+base64 \-d mag.b64 > mag.jpg
 .RE
 .fi
 .SH BUGS
-Nothing is written to the standard output if it was opened for writing only,
-which is the case for pipes and shell redirections.
-Otherwise, progress messages are mixed with the exported models.
+The server can crash when exporting a model to a pipe or a redirected
+standard output.
+On a terminal, progress messages can appear alongside the exported data.
 Use
 .B \-o
-to avoid both.
+to write the data to a separate file.
 .PP
-Models that are exported in the
-.B fits
-format are empty.
+Exported PNG files lack the final
+.B IEND
+chunk and some image readers reject them.
+FITS exports are empty.
 .PP
 .B add node
 can crash, as the program expects one location per sample.
@@ -205,6 +206,7 @@ crashes in this case.
 .BR vlbi_server_json (1)
 .PP
 .UR https://iliaplatone.github.io/OpenVLBI/
+OpenVLBI project website
 .UE
 .SH AUTHOR
 OpenVLBI was written by Ilia Platone.

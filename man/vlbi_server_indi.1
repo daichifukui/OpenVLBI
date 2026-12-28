@@ -6,7 +6,12 @@ vlbi_server_indi \- OpenVLBI correlator using the devices of an INDI server
 .I hostname port
 .SH DESCRIPTION
 .B vlbi_server_indi
-is an OpenVLBI server that is a client of an INDI server at the same time.
+is an INDI client for OpenVLBI.
+It is disabled by default.
+This page describes the intended interface.
+The server needs porting before it can be built with the current OpenVLBI
+and INDI libraries.
+.PP
 It controls the telescopes, domes, receivers and cameras of the INDI server at
 .I hostname
 and
@@ -24,9 +29,11 @@ Commands are read from the standard input, one per line:
 .PP
 A context has to be added and selected before the first capture is started.
 .SH COMMANDS
-All commands of
+For the common commands, see
 .BR vlbi_server_dummy (1)
-are available.
+and the input limitation under
+.BR BUGS .
+.PP
 .BR "set frequency" ", " "set samplerate" " and " "set bitspersample"
 also change the settings of all receivers.
 .PP
@@ -63,8 +70,8 @@ The pictures are not used by this program.
 Abort the running captures or exposures.
 .SH ENVIRONMENT
 .TP
-.B TMPDIR
-The directory for temporary files, the default is
+.BR TMPDIR ", " TMP ", " TEMP
+The first variable set specifies the temporary directory, which defaults to
 .IR /tmp .
 .SH EXAMPLES
 Start an INDI server with a simulated telescope and a simulated receiver, and
@@ -76,22 +83,10 @@ indiserver indi_simulator_telescope indi_simulator_receiver &
 vlbi_server_indi localhost 7624
 .RE
 .fi
-.PP
-Then enter for example:
-.PP
-.nf
-.RS
-add context test
-set context test
-set connection on
-set parking off
-set goto 5.5,20
-set capture 10
-.RE
-.fi
 .SH BUGS
-This program is not built by default, and has to be ported to the current
-OpenVLBI and INDI programming interfaces before it can be built.
+After reading a line, the INDI command parser calls the common parser,
+which reads a new command terminated by a newline and a NUL byte.
+As a result, a sequence of ordinary input lines can block or skip commands.
 .PP
 The options of the other servers cannot be used, as the first two arguments are
 always taken as
@@ -105,6 +100,7 @@ See also
 .BR vlbi_server_json (1)
 .PP
 .UR https://iliaplatone.github.io/OpenVLBI/
+OpenVLBI project website
 .UE
 .SH AUTHOR
 OpenVLBI was written by Ilia Platone.
