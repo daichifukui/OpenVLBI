@@ -125,6 +125,7 @@ add_executable(vlbi_server_json ${CMAKE_CURRENT_SOURCE_DIR}/mjs.h ${CMAKE_CURREN
 target_link_libraries(vlbi_server_json openvlbi ${CFITSIO_LIBRARIES} ${M_LIB} ${ZLIB_LIBRARY} ${CMAKE_DL_LIBS})
 target_link_libraries(vlbi_server_json openvlbi_server)
 install(TARGETS vlbi_server_json RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/man/vlbi_server_json.1 DESTINATION ${CMAKE_INSTALL_FULL_MANDIR}/man1)
 endif(WITH_JSON_SERVER)
 
 if(WITH_INDI_SERVER)
@@ -144,6 +145,7 @@ add_executable(vlbi_server_dummy ${CMAKE_CURRENT_SOURCE_DIR}/vlbi_server_dummy.c
 target_link_libraries(vlbi_server_dummy openvlbi ${CFITSIO_LIBRARIES} ${M_LIB} ${ZLIB_LIBRARY})
 target_link_libraries(vlbi_server_dummy openvlbi_server)
 install(TARGETS vlbi_server_dummy RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/man/vlbi_server_dummy.1 DESTINATION ${CMAKE_INSTALL_FULL_MANDIR}/man1)
 endif(WITH_DUMMY_SERVER)
 
 endif(WITH_VLBI_SERVER)
