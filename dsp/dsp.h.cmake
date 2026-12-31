@@ -1013,8 +1013,8 @@ DLL_EXPORT void dsp_buffer_deviate(dsp_stream_p stream, dsp_t* deviation, dsp_t 
 */
 #define dsp_buffer_reverse(buf, len) \
     ({ \
-        int i = (len - 1) / 2; \
-        int j = i + 1; \
+        int i = (len) / 2 - 1; \
+        int j = ((len) + 1) / 2; \
         __typeof(buf[0]) _x; \
         while(i >= 0) \
         { \

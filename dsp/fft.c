@@ -19,6 +19,9 @@
 #include "dsp.h"
 #include <fftw3.h>
 
+/* Only fftw_execute() is thread-safe, creating and destroying plans is not */
+static pthread_mutex_t fftw_planner_mutex = PTHREAD_MUTEX_INITIALIZER;
+
 static void dsp_fourier_dft_magnitude(dsp_stream_p stream)
 {
     if(stream->magnitude)
@@ -145,9 +148,13 @@ void dsp_fourier_dft(dsp_stream_p stream, int exp)
     int *sizes = (int*)malloc(sizeof(int)*stream->dims);
     dsp_buffer_copy(stream->sizes, sizes, stream->dims);
     dsp_buffer_reverse(sizes, stream->dims);
+    pthread_mutex_lock(&fftw_planner_mutex);
     fftw_plan plan = fftw_plan_dft_r2c(stream->dims, sizes, buf, stream->dft.pairs, FFTW_ESTIMATE_PATIENT);
+    pthread_mutex_unlock(&fftw_planner_mutex);
     fftw_execute(plan);
-    fftw_free(plan);
+    pthread_mutex_lock(&fftw_planner_mutex);
+    fftw_destroy_plan(plan);
+    pthread_mutex_unlock(&fftw_planner_mutex);
     free(sizes);
     free(buf);
     dsp_fourier_2dsp(stream);
@@ -179,9 +186,13 @@ void dsp_fourier_idft(dsp_stream_p stream)
     int *sizes = (int*)malloc(sizeof(int)*stream->dims);
     dsp_buffer_copy(stream->sizes, sizes, stream->dims);
     dsp_buffer_reverse(sizes, stream->dims);
+    pthread_mutex_lock(&fftw_planner_mutex);
     fftw_plan plan = fftw_plan_dft_c2r(stream->dims, sizes, stream->dft.pairs, buf, FFTW_ESTIMATE_PATIENT);
+    pthread_mutex_unlock(&fftw_planner_mutex);
     fftw_execute(plan);
-    fftw_free(plan);
+    pthread_mutex_lock(&fftw_planner_mutex);
+    fftw_destroy_plan(plan);
+    pthread_mutex_unlock(&fftw_planner_mutex);
     free(sizes);
     dsp_buffer_stretch(buf, stream->len, mn, mx);
     dsp_buffer_copy(buf, stream->buf, stream->len);
