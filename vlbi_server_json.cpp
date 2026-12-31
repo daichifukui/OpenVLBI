@@ -362,6 +362,7 @@ void JSONServer::Parse()
                 char *base64 = getModel(name, format);
                 fprintf(getOutput(),
                         "{\n \"context\": \"%s\",\n \"model\": {\n  \"name\": \"%s\",\n  \"format\": \"%s\",\n  \"buffer\": \"%s\"\n }\n}\n", currentContext(), name, format, base64);
+                fflush(getOutput());
                 free(base64);
             }
         }

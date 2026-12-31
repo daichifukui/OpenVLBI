@@ -35,7 +35,7 @@ static InstanceCollection *contexts;
 VLBI::Server::Server()
 {
     setInput(fdopen(0, "rb"));
-    setOutput(fdopen(1, "w+"));
+    setOutput(fdopen(1, "w"));
     Ra = 0;
     Dec = 0;
     Freq = 1420000000;
@@ -500,6 +500,7 @@ void VLBI::Server::Parse()
                 }
                 char *base64 = getModel(name, format);
                 fwrite(base64, 1, strlen(base64), output);
+                fflush(output);
                 free(base64);
             }
         }
@@ -736,8 +737,8 @@ int main(int argc, char *argv[])
 #endif
     int opt;
     dsp_set_app_name(argv[0]);
-    dsp_set_stdout(fdopen(1, "w+"));
-    dsp_set_stderr(fdopen(2, "w+"));
+    dsp_set_stdout(fdopen(1, "w"));
+    dsp_set_stderr(fdopen(2, "w"));
     while ((opt = getopt(argc, argv, "t:f:o:vh")) != -1)
     {
         switch (opt)
