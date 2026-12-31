@@ -34,6 +34,9 @@ VLBINode::~VLBINode()
 
 void VLBINode::setSampleRate(double samplerate)
 {
+    // nodes that were created from raw samples do not have a sample rate yet
+    if(getStream()->samplerate <= 0)
+        getStream()->samplerate = samplerate;
     getStream()->align_info.factor[0] = getStream()->samplerate / samplerate;
     if(getStream()->align_info.factor[0] != 1.0)
     {

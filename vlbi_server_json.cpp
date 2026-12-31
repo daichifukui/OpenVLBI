@@ -209,7 +209,7 @@ void JSONServer::Parse()
                 {
                     char *base64 = values[y].value->u.string.ptr;
                     int base64len = values[y].value->u.string.length;
-                    buf = (char*)malloc(base64len * 3 / 4);
+                    buf = (char*)malloc(base64len * 3 / 4 + 4);
                     buflen = from64tobits_fast(buf, base64, base64len);
                     mask |= 1 << 3;
                 }
@@ -217,14 +217,27 @@ void JSONServer::Parse()
                 {
                     char *base64 = values[y].value->u.string.ptr;
                     int base64len = values[y].value->u.string.length;
-                    locations = (char*)malloc(base64len * 3 / 4);
+                    locations = (char*)malloc(base64len * 3 / 4 + 4);
                     locationslen = from64tobits_fast(locations, base64, base64len);
                     mask |= 1 << 4;
                 }
             }
             if(CheckMask(mask, 5))
             {
-                addNode(name, (dsp_location*)locations, buf, buflen, starttime, relative);
+                int samples = getBps() != 0 ? buflen * 8 / abs(getBps()) : 0;
+                int count = locationslen / (int)sizeof(dsp_location);
+                if(samples > 0 && count > 0)
+                {
+                    dsp_location *nodelocations = (dsp_location*)locations;
+                    if(count < samples)
+                    {
+                        // the node expects a location for each sample, repeat the last one
+                        nodelocations = (dsp_location*)realloc(locations, sizeof(dsp_location) * samples);
+                        for(int x = count; x < samples; x++)
+                            nodelocations[x] = nodelocations[count - 1];
+                    }
+                    addNode(name, nodelocations, buf, buflen, starttime, relative);
+                }
             }
         }
         if(!strcmp(n, "plot"))

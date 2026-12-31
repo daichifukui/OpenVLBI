@@ -511,42 +511,48 @@ void VLBI::Server::Parse()
             }
             else if(!strcmp(arg, "node"))
             {
-                char name[32], date[64];
-                double lat, lon, el;
-                int geo = 2;
-                char* k = strtok(value, ",");
-                strcpy(name, k);
-                k = strtok(nullptr, ",");
-                if(!strcmp(k, "geo"))
-                    geo = 1;
-                else if(!strcmp(k, "xyz"));
-                else
+                // name, geo|xyz, latitude|x, longitude|y, elevation|z, data, date
+                char *fields[7];
+                for(int x = 0; x < 7; x++)
                 {
-                    geo = 0;
+                    fields[x] = strtok(x == 0 ? value : nullptr, ",");
+                    if(fields[x] == nullptr)
+                        return;
+                }
+                bool geo = !strcmp(fields[1], "geo");
+                if(!geo && strcmp(fields[1], "xyz"))
+                    return;
+                if(strlen(fields[0]) > 31)
+                {
+                    perr("node name too long: %.31s...\n", fields[0]);
                     return;
                 }
-                k = strtok(nullptr, ",");
-                lat = (double)atof(k);
-                k = strtok(nullptr, ",");
-                lon = (double)atof(k);
-                k = strtok(nullptr, ",");
-                el = (double)atof(k);
-                k = strtok(nullptr, ",");
-                size_t len = strlen (k);
-                char* base64 = (char*)malloc(len);
-                char* buf = (char*)malloc(len * 3 / 4 + 4);
-                strcpy(base64, k);
-                len = (size_t)from64tobits_fast(buf, base64, (int)len);
-                k = strtok(nullptr, ",");
-                strcpy(date, k);
                 dsp_location location;
-                location.geographic.lat = lat;
-                location.geographic.lon = lon;
-                location.geographic.el = el;
-                if(len > 0 && geo > 0)
+                if(geo)
                 {
-                    addNode(name, &location, buf, (int)len, vlbi_time_string_to_timespec(date), geo == 1);
+                    location.geographic.lat = atof(fields[2]);
+                    location.geographic.lon = atof(fields[3]);
+                    location.geographic.el = atof(fields[4]);
                 }
+                else
+                {
+                    location.xyz.x = atof(fields[2]);
+                    location.xyz.y = atof(fields[3]);
+                    location.xyz.z = atof(fields[4]);
+                }
+                size_t len = strlen(fields[5]);
+                char* buf = (char*)malloc(len * 3 / 4 + 4);
+                int bytes = from64tobits_fast(buf, fields[5], (int)len);
+                int samples = Bps != 0 ? bytes * 8 / abs(Bps) : 0;
+                if(samples > 0)
+                {
+                    // the node keeps this pointer and expects a location for each sample
+                    dsp_location *locations = (dsp_location*)malloc(sizeof(dsp_location) * samples);
+                    for(int x = 0; x < samples; x++)
+                        locations[x] = location;
+                    addNode(fields[0], locations, buf, bytes, vlbi_time_string_to_timespec(fields[6]), geo);
+                }
+                free(buf);
             }
             else if(!strcmp(arg, "plot"))
             {
